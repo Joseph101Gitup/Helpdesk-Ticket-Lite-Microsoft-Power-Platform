@@ -1,0 +1,25 @@
+{
+  "project": "Helpdesk Ticket Lite",
+  "generated_on": "2026-12-15",
+  "artifact_type": "Power Platform implementation kit",
+  "includes": [
+    "README.md",
+    "docs/PROJECT_REPORT.md",
+    "docs/DATAVERSE_SCHEMA.md",
+    "docs/SETUP_AND_DEPLOYMENT.md",
+    "assets/ARCHITECTURE.mmd",
+    "power-apps/SCREEN_DESIGN.md",
+    "power-apps/POWER_FX_FORMULAS.md",
+    "power-automate/FLOW_BUILD_GUIDE.md",
+    "power-bi/DAX_MEASURES.md",
+    "power-bi/DASHBOARD_SPEC.md",
+    "testing/TEST_PLAN.md",
+    "submission/DEMO_SCRIPT.md",
+    "submission/SUBMISSION_EMAIL.md",
+    "data/Technicians.csv",
+    "data/Tickets.csv",
+    "data/Comments.csv",
+    ".gitignore"
+  ],
+  "deployment_note": "Create/export tenant-bound .msapp and Dataverse solution from Power Platform environment."
+}

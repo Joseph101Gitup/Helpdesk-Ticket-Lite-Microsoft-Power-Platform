@@ -1,0 +1,9 @@
+Title,Description,Category,Priority,Status,RequesterName,RequesterEmail,AssignedTechnicianName,DueDate,ResolvedOn,CSATRating,CSATComment
+Laptop not booting,Device does not start after pressing power button,Hardware,High,New,Demo User,demo.user@example.com,,2026-12-15T14:00:00, ,,
+Wi-Fi not working,Unable to connect to office wireless network,Network,Critical,Assigned,Demo User,demo.user@example.com,Rahul Thomas,2026-12-15T10:30:00, ,,
+MS Office installation,Need office productivity software installed,Software,Medium,In Progress,Demo User,demo.user@example.com,Anjali Joseph,2026-12-16T09:00:00, ,,
+VPN connection issue,VPN client fails to establish connection,Network,High,Resolved,Demo User,demo.user@example.com,Rahul Thomas,2026-12-15T08:00:00,2026-12-15T07:30:00,5,Resolved quickly
+Password reset,Unable to access account,Access,Low,Closed,Demo User,demo.user@example.com,Neha Mathew,2026-12-17T09:00:00,2026-12-14T12:00:00,4,Helpful support
+Keyboard not working,Several keys are unresponsive,Hardware,Medium,New,Demo User,demo.user@example.com,,2026-12-16T09:00:00, ,,
+Printer not responding,Network printer is unavailable,Hardware,High,Assigned,Demo User,demo.user@example.com,Arun Kumar,2026-12-15T12:00:00, ,,
+Outlook not opening,Desktop Outlook closes during startup,Software,Medium,Resolved,Demo User,demo.user@example.com,Anjali Joseph,2026-12-16T08:00:00,2026-12-15T06:45:00,4,Issue fixed

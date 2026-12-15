@@ -1,0 +1,8 @@
+# Power Platform / local files
+*.log
+.env
+*.msapp
+*.zip
+*.pbix
+.DS_Store
+Thumbs.db

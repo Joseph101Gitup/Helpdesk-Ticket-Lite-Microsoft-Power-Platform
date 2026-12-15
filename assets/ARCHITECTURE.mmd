@@ -1,0 +1,17 @@
+flowchart TD
+    U[Employee / Requester] --> APP[Power Apps Canvas App]
+    T[Technician] --> APP
+    APP --> DV[(Microsoft Dataverse)]
+    DV --> TK[Tickets]
+    DV --> TECH[Technicians]
+    DV --> C[Comments]
+    DV --> F1[Power Automate: New Ticket]
+    F1 --> TEAMS[Microsoft Teams Helpdesk Channel]
+    DV --> F2[Power Automate: Critical Approval]
+    F2 --> APR[Supervisor Approval]
+    DV --> F3[Power Automate: Resolved / CSAT]
+    F3 --> FB[Feedback request]
+    FB --> DV
+    DV --> PBI[Power BI Analytics]
+    BOT[Optional Copilot Studio] --> F4[Ticket creation flow]
+    F4 --> DV
