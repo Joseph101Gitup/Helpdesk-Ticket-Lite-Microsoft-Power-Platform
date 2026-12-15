@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.TicketRef }} – {{ ticket.Title }}{% endblock %}
+{% block page_title %}Ticket Details: {{ ticket.TicketRef }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">{{ ticket.TicketRef }} – {{ ticket.Title }}</h2>
+      <div style="margin-top: 0.4rem; display: flex; gap: 0.45rem; flex-wrap: wrap;">
+        <span class="badge prio-{{ ticket.Priority | lower }}">{{ ticket.Priority }} Priority</span>
+        <span class="badge status-{{ ticket.Status | lower | replace(' ', '-') }}">{{ ticket.Status }}</span>
+        <span class="badge {{ ticket.sla.badge_class }}">SLA: {{ ticket.sla.status_label }}</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      {% if g.user['role'] == 'Admin' %}
+      <a href="{{ url_for('assign_ticket', ticket_id=ticket.TicketID) }}" class="btn btn-primary btn-sm">Assign / Manage</a>
+      {% endif %}
+      {% if g.user['id'] == ticket.CreatedBy and ticket.Status in ('Resolved', 'Closed') and ticket.CSATRating is none %}
+      <a href="{{ url_for('submit_feedback', ticket_id=ticket.TicketID) }}" class="btn btn-success btn-sm">Submit Feedback</a>
+      {% endif %}
+      <a href="{{ url_for('list_tickets') }}" class="btn btn-secondary btn-sm">Back to List</a>
+    </div>
+  </div>
+
+  <p style="white-space: pre-line; margin: 0 0 1.25rem;">{{ ticket.Description }}</p>
+
+  <div class="form-row" style="font-size: 0.9rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+    <div>
+      <strong>Category:</strong> {{ ticket.Category }}<br />
+      <strong>Requester:</strong> {{ ticket.RequesterName }} ({{ ticket.RequesterEmail }})<br />
+      <strong>Assigned Technician:</strong> {{ ticket.AssignedTechnicianName or 'Unassigned' }}
+    </div>
+    <div>
+      <strong>Created Date:</strong> {{ ticket.CreatedDate | replace('T', ' ') }} UTC<br />
+      <strong>Target SLA Deadline:</strong> {{ ticket.DueDate | replace('T', ' ') }} UTC ({{ ticket.sla.target_hours }}h)<br />
+      <strong>Resolved Date:</strong> {{ (ticket.ResolvedDate | replace('T', ' ') ~ ' UTC') if ticket.ResolvedDate else 'Not resolved yet' }}<br />
+      {% if ticket.sla.actual_resolution_hours is not none %}
+      <strong>Actual Resolution Duration:</strong> {{ ticket.sla.actual_resolution_hours }} hours
+      {% endif %}
+    </div>
+  </div>
+
+  {% if ticket.CSATRating is not none %}
+  <div class="alert alert-success" style="margin-top: 1rem;">
+    <strong>Requester Feedback (CSAT):</strong> {{ ticket.CSATRating }} / 5
+    {% if ticket.CSATComment %} — "{{ ticket.CSATComment }}"{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% if g.user['role'] == 'Technician' and g.user['technician_id'] == ticket.AssignedTo %}
+<div class="card">
+  <h3 class="card-title" style="margin-bottom: 0.75rem;">Technician Status Update</h3>
+  <form method="post" action="{{ url_for('update_ticket_status', ticket_id=ticket.TicketID) }}" style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+    <button type="submit" name="status" value="In Progress" class="btn btn-secondary btn-sm">Mark In Progress</button>
+    <button type="submit" name="status" value="Resolved" class="btn btn-success btn-sm">Mark Resolved</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3 class="card-title" style="margin-bottom: 0.85rem;">Activity & Comments ({{ comments | length }})</h3>
+  {% for c in comments %}
+  <div class="comment-item">
+    <div class="comment-meta">
+      <strong>{{ c.AuthorName }}</strong> ({{ c.AuthorRole }}) · {{ c.CreatedDate | replace('T', ' ') }} UTC
+    </div>
+    <div>{{ c.Comment }}</div>
+  </div>
+  {% else %}
+  <p style="color: var(--text-muted);">No comments yet.</p>
+  {% endfor %}
+
+  <form method="post" action="{{ url_for('add_comment', ticket_id=ticket.TicketID) }}" class="form-grid" style="margin-top: 1rem;">
+    <div class="form-group">
+      <label for="comment">Add Comment / Update</label>
+      <textarea id="comment" name="comment" rows="3" required placeholder="Enter investigation notes or status context..."></textarea>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Assign {{ ticket.TicketRef }} – Helpdesk Ticket Lite{% endblock %}
+{% block page_title %}Assign Ticket: {{ ticket.TicketRef }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 720px;">
+  <div class="card-header">
+    <h2 class="card-title">{{ ticket.TicketRef }} – {{ ticket.Title }}</h2>
+    <span class="badge status-{{ ticket.Status | lower | replace(' ', '-') }}">{{ ticket.Status }}</span>
+  </div>
+  <p style="color: var(--text-muted); margin-top: 0;">Requester: {{ ticket.RequesterName }} | Current SLA: {{ ticket.DueDate | replace('T', ' ') }} UTC</p>
+
+  <form method="post" action="{{ url_for('assign_ticket', ticket_id=ticket.TicketID) }}" class="form-grid">
+    <div class="form-group">
+      <label for="technician_id">Assign Technician *</label>
+      <select id="technician_id" name="technician_id" required>
+        <option value="">Select Active Technician</option>
+        {% for tech in technicians %}
+        <option value="{{ tech.TechnicianID }}" {% if ticket.AssignedTo == tech.TechnicianID %}selected{% endif %}>
+          {{ tech.TechnicianName }} ({{ tech.Specialization }} – {{ tech.Email }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          {% for p in priorities %}
+          <option value="{{ p }}" {% if ticket.Priority == p %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          {% for s in statuses %}
+          <option value="{{ s }}" {% if (ticket.Status == 'New' and s == 'Assigned') or (ticket.Status != 'New' and ticket.Status == s) %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem;">
+      <button type="submit" class="btn btn-primary">Save Assignment & Notify</button>
+      <a href="{{ url_for('ticket_detail', ticket_id=ticket.TicketID) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

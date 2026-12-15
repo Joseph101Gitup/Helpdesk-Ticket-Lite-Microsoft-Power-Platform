@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Analytics – Helpdesk Ticket Lite{% endblock %}
+{% block page_title %}Helpdesk Analytics{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Tickets</div>
+    <div class="kpi-value">{{ summary.total }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Open Tickets</div>
+    <div class="kpi-value">{{ summary.open }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Resolved / Closed</div>
+    <div class="kpi-value">{{ summary.resolved }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Avg Resolution Hours</div>
+    <div class="kpi-value">{{ summary.avg_resolution_hours if summary.avg_resolution_hours is not none else 'N/A' }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Average CSAT ({{ summary.csat_count }})</div>
+    <div class="kpi-value">{{ summary.avg_csat ~ ' / 5' if summary.avg_csat is not none else 'N/A' }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">SLA Compliance</div>
+    <div class="kpi-value">{{ summary.sla_compliance_pct ~ '%' if summary.sla_compliance_pct is not none else 'N/A' }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Active Overdue</div>
+    <div class="kpi-value" style="color: #b91c1c;">{{ summary.active_overdue }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom: 1rem;">Tickets by Category</h2>
+    <div class="bar-list">
+      {% set max_cat = (by_category | map(attribute='count') | max) if by_category else 1 %}
+      {% for item in by_category %}
+      <div>
+        <div class="bar-item-head"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></div>
+        <div class="bar-track"><div class="bar-fill" style="width: {{ (item.count * 100 / (max_cat or 1)) | round(1) }}%;"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom: 1rem;">Tickets by Priority</h2>
+    <div class="bar-list">
+      {% set max_prio = (by_priority | map(attribute='count') | max) if by_priority else 1 %}
+      {% for item in by_priority %}
+      <div>
+        <div class="bar-item-head"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></div>
+        <div class="bar-track"><div class="bar-fill" style="width: {{ (item.count * 100 / (max_prio or 1)) | round(1) }}%;"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom: 1rem;">Tickets by Status</h2>
+    <div class="bar-list">
+      {% set max_st = (by_status | map(attribute='count') | max) if by_status else 1 %}
+      {% for item in by_status %}
+      <div>
+        <div class="bar-item-head"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></div>
+        <div class="bar-track"><div class="bar-fill" style="width: {{ (item.count * 100 / (max_st or 1)) | round(1) }}%;"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom: 1rem;">Technician Workload</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Technician</th>
+            <th>Specialization</th>
+            <th>Total</th>
+            <th>Open</th>
+            <th>Resolved</th>
+            <th>Avg Hours</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tech in technician_workload %}
+          <tr>
+            <td>{{ tech.name }} {% if not tech.is_active %}<span class="badge prio-low">Inactive</span>{% endif %}</td>
+            <td>{{ tech.specialization }}</td>
+            <td>{{ tech.total }}</td>
+            <td>{{ tech.open }}</td>
+            <td>{{ tech.resolved }}</td>
+            <td>{{ tech.avg_hours if tech.avg_hours is not none else 'N/A' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Feedback {{ ticket.TicketRef }} – Helpdesk Ticket Lite{% endblock %}
+{% block page_title %}Customer Satisfaction Feedback{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 640px;">
+  <div class="card-header">
+    <h2 class="card-title">{{ ticket.TicketRef }} – {{ ticket.Title }}</h2>
+    <span class="badge status-{{ ticket.Status | lower | replace(' ', '-') }}">{{ ticket.Status }}</span>
+  </div>
+
+  {% if not is_resolved %}
+    <div class="alert alert-warning">
+      Feedback can only be submitted once the ticket status is Resolved or Closed.
+    </div>
+    <a href="{{ url_for('ticket_detail', ticket_id=ticket.TicketID) }}" class="btn btn-secondary">Back to Ticket</a>
+  {% elif already_submitted %}
+    <div class="alert alert-success">
+      <strong>Feedback already submitted:</strong> {{ ticket.CSATRating }} / 5
+      {% if ticket.CSATComment %}<br />Comment: "{{ ticket.CSATComment }}"{% endif %}
+    </div>
+    <a href="{{ url_for('ticket_detail', ticket_id=ticket.TicketID) }}" class="btn btn-secondary">Back to Ticket</a>
+  {% else %}
+    <form method="post" action="{{ url_for('submit_feedback', ticket_id=ticket.TicketID) }}" class="form-grid">
+      <div class="form-group">
+        <label for="rating">Satisfaction Rating (1 = Poor, 5 = Excellent) *</label>
+        <select id="rating" name="rating" required>
+          <option value="">Select Rating</option>
+          <option value="5">5 – Very Satisfied</option>
+          <option value="4">4 – Satisfied</option>
+          <option value="3">3 – Neutral</option>
+          <option value="2">2 – Dissatisfied</option>
+          <option value="1">1 – Very Dissatisfied</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="csat_comment">Optional Comments</label>
+        <textarea id="csat_comment" name="csat_comment" rows="4" placeholder="Tell us how the support experience went..."></textarea>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem;">
+        <button type="submit" class="btn btn-success">Submit Feedback</button>
+        <a href="{{ url_for('ticket_detail', ticket_id=ticket.TicketID) }}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

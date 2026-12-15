@@ -1,8 +1,33 @@
-# Power Platform / local files
-*.log
+# Python / Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment variables & secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*secret*
+*credentials*
+
+# Local SQLite databases
+local-demo/instance/*.db
+local-demo/instance/*.sqlite
+local-demo/instance/*.sqlite3
+
+# Power Platform & BI local exports / tenant artifacts
 *.msapp
-*.zip
 *.pbix
+*.zip
+*.log
+
+# OS / Editor artifacts
 .DS_Store
 Thumbs.db
+.vscode/

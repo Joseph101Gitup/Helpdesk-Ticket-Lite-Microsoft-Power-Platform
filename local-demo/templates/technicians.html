@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Technicians – Helpdesk Ticket Lite{% endblock %}
+{% block page_title %}Technician Management{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom: 1rem;">Technicians</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Specialization</th>
+            <th>Assigned</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tech in technicians %}
+          <tr>
+            <td><strong>{{ tech.TechnicianName }}</strong></td>
+            <td>{{ tech.Email }}</td>
+            <td>{{ tech.Specialization }}</td>
+            <td>{{ tech.AssignedCount }}</td>
+            <td>
+              {% if tech.IsActive %}
+              <span class="badge sla-ok">Active</span>
+              {% else %}
+              <span class="badge prio-low">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('manage_technicians') }}">
+                <input type="hidden" name="action" value="toggle" />
+                <input type="hidden" name="technician_id" value="{{ tech.TechnicianID }}" />
+                <button type="submit" class="btn btn-secondary btn-sm">
+                  {{ 'Deactivate' if tech.IsActive else 'Activate' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom: 1rem;">Add Technician</h2>
+    <form method="post" action="{{ url_for('manage_technicians') }}" class="form-grid">
+      <input type="hidden" name="action" value="create" />
+      <div class="form-group">
+        <label for="name">Full Name *</label>
+        <input id="name" name="name" type="text" required />
+      </div>
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" required />
+      </div>
+      <div class="form-group">
+        <label for="specialization">Specialization</label>
+        <input id="specialization" name="specialization" type="text" value="IT Support" />
+      </div>
+      <div class="form-group">
+        <label for="password">Initial Password (min 6 chars) *</label>
+        <input id="password" name="password" type="password" minlength="6" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Add Technician</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

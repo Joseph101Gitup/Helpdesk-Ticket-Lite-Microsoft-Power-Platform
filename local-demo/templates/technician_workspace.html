@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Technician Workspace – Helpdesk Ticket Lite{% endblock %}
+{% block page_title %}Technician Workspace{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Assigned Ticket Queue ({{ tickets | length }})</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ref</th>
+          <th>Title</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Technician</th>
+          <th>SLA Deadline</th>
+          <th>SLA Status</th>
+          <th>Workflow Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td><a href="{{ url_for('ticket_detail', ticket_id=t.TicketID) }}"><strong>{{ t.TicketRef }}</strong></a></td>
+          <td>
+            <a href="{{ url_for('ticket_detail', ticket_id=t.TicketID) }}">{{ t.Title }}</a>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">{{ t.Category }} · {{ t.RequesterName }}</div>
+          </td>
+          <td><span class="badge prio-{{ t.Priority | lower }}">{{ t.Priority }}</span></td>
+          <td><span class="badge status-{{ t.Status | lower | replace(' ', '-') }}">{{ t.Status }}</span></td>
+          <td>{{ t.AssignedTechnicianName or 'Unassigned' }}</td>
+          <td>{{ t.DueDate[:16] | replace('T', ' ') }}</td>
+          <td><span class="badge {{ t.sla.badge_class }}">{{ t.sla.status_label }}</span></td>
+          <td>
+            <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+              {% if t.Status in ('Assigned', 'New') %}
+              <form method="post" action="{{ url_for('update_ticket_status', ticket_id=t.TicketID) }}">
+                <input type="hidden" name="next" value="{{ url_for('technician_workspace') }}" />
+                <button type="submit" name="status" value="In Progress" class="btn btn-primary btn-sm">Start</button>
+              </form>
+              {% endif %}
+              {% if t.Status in ('Assigned', 'In Progress') %}
+              <form method="post" action="{{ url_for('update_ticket_status', ticket_id=t.TicketID) }}">
+                <input type="hidden" name="next" value="{{ url_for('technician_workspace') }}" />
+                <button type="submit" name="status" value="Resolved" class="btn btn-success btn-sm">Resolve</button>
+              </form>
+              {% endif %}
+              <a href="{{ url_for('ticket_detail', ticket_id=t.TicketID) }}" class="btn btn-secondary btn-sm">Details</a>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="color: var(--text-muted);">No assigned tickets in your queue.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

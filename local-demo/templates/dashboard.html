@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Helpdesk Ticket Lite{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Tickets</div>
+    <div class="kpi-value">{{ stats.total }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">New</div>
+    <div class="kpi-value">{{ stats.new }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Assigned</div>
+    <div class="kpi-value">{{ stats.assigned }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">In Progress</div>
+    <div class="kpi-value">{{ stats.in_progress }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Resolved</div>
+    <div class="kpi-value">{{ stats.resolved }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Closed</div>
+    <div class="kpi-value">{{ stats.closed }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">High / Critical Open</div>
+    <div class="kpi-value" style="color: #b91c1c;">{{ stats.high_critical }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">SLA Overdue</div>
+    <div class="kpi-value" style="color: #c2410c;">{{ stats.overdue }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Ticket Volume by Category</h2>
+    </div>
+    <div class="bar-list">
+      {% set max_cat = (by_category | map(attribute='count') | max) if by_category else 1 %}
+      {% for item in by_category %}
+      <div>
+        <div class="bar-item-head">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.count }}</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: {{ (item.count * 100 / (max_cat or 1)) | round(1) }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Ticket Volume by Priority</h2>
+    </div>
+    <div class="bar-list">
+      {% set max_prio = (by_priority | map(attribute='count') | max) if by_priority else 1 %}
+      {% for item in by_priority %}
+      <div>
+        <div class="bar-item-head">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.count }}</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: {{ (item.count * 100 / (max_prio or 1)) | round(1) }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Recent Tickets</h2>
+    <a href="{{ url_for('list_tickets') }}" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ref</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Assigned To</th>
+          <th>SLA</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in recent_tickets %}
+        <tr>
+          <td><a href="{{ url_for('ticket_detail', ticket_id=t.TicketID) }}"><strong>{{ t.TicketRef }}</strong></a></td>
+          <td><a href="{{ url_for('ticket_detail', ticket_id=t.TicketID) }}">{{ t.Title }}</a></td>
+          <td>{{ t.Category }}</td>
+          <td><span class="badge prio-{{ t.Priority | lower }}">{{ t.Priority }}</span></td>
+          <td><span class="badge status-{{ t.Status | lower | replace(' ', '-') }}">{{ t.Status }}</span></td>
+          <td>{{ t.AssignedTechnicianName or 'Unassigned' }}</td>
+          <td><span class="badge {{ t.sla.badge_class }}">{{ t.sla.status_label }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="color: var(--text-muted);">No tickets found for your account.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

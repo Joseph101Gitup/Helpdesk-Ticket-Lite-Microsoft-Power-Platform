@@ -1,39 +1,67 @@
 # Helpdesk Ticket Lite
-A Microsoft Power Platform mini-project for IT helpdesk ticket intake, assignment, resolution, feedback, and analytics.
 
-## Components
-- Microsoft Dataverse: Tickets, Technicians, Comments
-- Power Apps Canvas App: Browse, Details, Create/Edit
-- Power Automate: New-ticket Teams notification, critical-ticket approval, resolution CSAT
-- Power BI: Ticket volume, priority, status, resolution time, SLA breaches
-- Optional Copilot Studio: FAQ assistant and ticket creation
+An IT Helpdesk Ticket Management System designed for **Microsoft Power Platform** (Dataverse, Canvas Apps, Power Automate, Microsoft Teams, Power BI, and optional Copilot Studio), paired with a structured local reference workspace (`local-demo/` for Python Flask + SQLite).
 
-## Important deployment note
-This package is a complete implementation kit: schema, sample data, formulas, flow specifications, DAX, documentation, and test cases. It is **not** a pre-exported `.msapp` or Dataverse solution. Those artifacts must be created/exported inside your Microsoft Power Platform environment because they depend on your tenant, environment, connection references, table logical names, and licensing.
+> **Deployment Note:** This repository contains implementation-ready schemas, formulas, flow specifications, DAX measures, Copilot Studio topic designs, documentation, and sample data. Live `.msapp` and Dataverse solution `.zip` artifacts must be generated and exported inside your Microsoft Power Platform Developer environment. SQLite is used exclusively for the local reference application.
 
-## Recommended build order
-1. Create a Power Platform Developer environment with Dataverse.
-2. Create a solution named `Helpdesk Ticket Lite`.
-3. Create tables and relationships using `docs/DATAVERSE_SCHEMA.md`.
-4. Import sample CSVs from `data/`.
-5. Build the Canvas app using `power-apps/POWER_FX_FORMULAS.md`.
-6. Create flows using `power-automate/FLOW_BUILD_GUIDE.md`.
-7. Build Power BI report using `power-bi/DAX_MEASURES.md`.
-8. Run `testing/TEST_PLAN.md`.
-9. Export your solution from Power Apps and add the exported ZIP to your final submission.
+---
 
-## Contents
-- `docs/`: project report, architecture, database schema, setup/deployment guide
-- `data/`: sample CSVs
-- `power-apps/`: screen design and formulas
-- `power-automate/`: flow specifications
-- `power-bi/`: DAX measures and dashboard design
-- `testing/`: end-to-end test plan
-- `submission/`: email template and demo script
-- `assets/`: architecture diagram (Mermaid source)
+## Repository Structure
 
-## Suggested GitHub repository
-`helpdesk-ticket-lite`
+```text
+Helpdesk_Ticket_Lite/
+├── README.md
+├── PROJECT_STATUS.md
+├── PROJECT_MANIFEST.json
+├── LICENSE
+├── .gitignore
+├── assets/
+│   └── ARCHITECTURE.mmd
+├── data/
+│   ├── Technicians.csv
+│   ├── Tickets.csv
+│   └── Comments.csv
+├── local-demo/
+│   ├── templates/
+│   ├── static/
+│   ├── tests/
+│   └── instance/
+├── power-platform/
+│   ├── dataverse/
+│   │   └── schema.json
+│   ├── power-fx/
+│   │   └── formulas.md
+│   ├── flows/
+│   │   └── flow-specifications.md
+│   ├── power-bi/
+│   │   ├── measures.dax
+│   │   └── dashboard-spec.md
+│   └── copilot-studio/
+│       └── topic-outline.md
+└── docs/
+    ├── ARCHITECTURE.md
+    ├── DATA_DICTIONARY.md
+    ├── POWER_PLATFORM_BUILD.md
+    ├── TEST_PLAN.md
+    ├── DEMO_SCRIPT.md
+    └── PROJECT_REPORT.md
+```
+
+---
+
+## Recommended Build Order
+
+1. **Local Reference App (`local-demo/`):** Implement and test the Flask + SQLite reference app (`templates/`, `static/`, `tests/`).
+2. **Power Platform Environment:** Create a Microsoft Developer environment with Dataverse (`docs/POWER_PLATFORM_BUILD.md`).
+3. **Dataverse Schema & Seed Data:** Provision `Technicians`, `Tickets`, and `Comments` from `power-platform/dataverse/schema.json` and import CSVs from `data/`.
+4. **Canvas App:** Build screens and Power Fx logic using `power-platform/power-fx/formulas.md`.
+5. **Power Automate & Teams:** Implement notification, escalation, and CSAT flows from `power-platform/flows/flow-specifications.md`.
+6. **Power BI Analytics:** Connect Power BI Desktop to Dataverse and apply `power-platform/power-bi/measures.dax`.
+7. **Verification & Demo:** Execute `docs/TEST_PLAN.md` and present via `docs/DEMO_SCRIPT.md`.
+
+---
 
 ## Security
-Use test identities and synthetic data. Do not commit passwords, access tokens, connection secrets, real employee personal data, or environment URLs containing sensitive tenant details.
+
+- Never commit `.env`, SQLite `.db` files, passwords, client secrets, tokens, or personal data.
+- Enforce role-based permissions server-side in Dataverse Security Roles and Flask backend routes rather than relying on UI visibility alone.

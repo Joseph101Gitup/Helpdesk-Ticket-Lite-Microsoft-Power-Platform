@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Tickets – Helpdesk Ticket Lite{% endblock %}
+{% block page_title %}Ticket Listing{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="get" action="{{ url_for('list_tickets') }}" class="filter-bar">
+    <div class="form-group">
+      <label for="q">Search (Title or ID/Ref)</label>
+      <input id="q" name="q" type="text" value="{{ filters.q }}" placeholder="e.g. Wi-Fi or HD-1002" />
+    </div>
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All Statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <option value="">All Priorities</option>
+        {% for p in priorities %}
+        <option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+        <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="sort">Created Date</label>
+      <select id="sort" name="sort">
+        <option value="desc" {% if filters.sort == 'desc' %}selected{% endif %}>Newest First</option>
+        <option value="asc" {% if filters.sort == 'asc' %}selected{% endif %}>Oldest First</option>
+      </select>
+    </div>
+    <div style="display: flex; gap: 0.45rem;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{{ url_for('list_tickets') }}" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Tickets ({{ tickets | length }})</h2>
+    <a href="{{ url_for('create_ticket') }}" class="btn btn-primary btn-sm">+ Create Ticket</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ref</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Assigned Technician</th>
+          <th>Created</th>
+          <th>SLA</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td><strong>{{ t.TicketRef }}</strong></td>
+          <td><a href="{{ url_for('ticket_detail', ticket_id=t.TicketID) }}">{{ t.Title }}</a></td>
+          <td>{{ t.Category }}</td>
+          <td><span class="badge prio-{{ t.Priority | lower }}">{{ t.Priority }}</span></td>
+          <td><span class="badge status-{{ t.Status | lower | replace(' ', '-') }}">{{ t.Status }}</span></td>
+          <td>{{ t.AssignedTechnicianName or 'Unassigned' }}</td>
+          <td>{{ t.CreatedDate[:16] | replace('T', ' ') }}</td>
+          <td><span class="badge {{ t.sla.badge_class }}">{{ t.sla.status_label }}</span></td>
+          <td>
+            <a href="{{ url_for('ticket_detail', ticket_id=t.TicketID) }}" class="btn btn-secondary btn-sm">Open</a>
+            {% if g.user['role'] == 'Admin' %}
+            <a href="{{ url_for('assign_ticket', ticket_id=t.TicketID) }}" class="btn btn-primary btn-sm">Assign</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" style="color: var(--text-muted);">No matching tickets found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

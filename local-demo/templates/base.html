@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Helpdesk Ticket Lite{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar">
+      <div class="brand">
+        <div class="brand-title">Helpdesk Ticket Lite</div>
+        <div class="brand-sub">Local Reference App</div>
+      </div>
+
+      <nav class="nav-links">
+        <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a class="nav-link {% if request.endpoint in ('list_tickets', 'ticket_detail') %}active{% endif %}" href="{{ url_for('list_tickets') }}">Tickets</a>
+        <a class="nav-link {% if request.endpoint == 'create_ticket' %}active{% endif %}" href="{{ url_for('create_ticket') }}">Create Ticket</a>
+        {% if g.user and g.user['role'] in ('Technician', 'Admin') %}
+        <a class="nav-link {% if request.endpoint == 'technician_workspace' %}active{% endif %}" href="{{ url_for('technician_workspace') }}">Technician Workspace</a>
+        {% endif %}
+        {% if g.user and g.user['role'] == 'Admin' %}
+        <a class="nav-link {% if request.endpoint == 'manage_technicians' %}active{% endif %}" href="{{ url_for('manage_technicians') }}">Technicians</a>
+        <a class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}" href="{{ url_for('analytics') }}">Analytics</a>
+        {% endif %}
+      </nav>
+
+      {% if g.user %}
+      <div class="sidebar-footer">
+        <div class="user-meta">
+          <div class="user-name">{{ g.user['full_name'] }}</div>
+          <span class="user-role">{{ g.user['role'] }}</span>
+        </div>
+        <form action="{{ url_for('logout') }}" method="post">
+          <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%;">Sign Out</button>
+        </form>
+      </div>
+      {% endif %}
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebarToggle">Menu</button>
+          <h1 class="page-title">{% block page_title %}Helpdesk{% endblock %}</h1>
+        </div>
+        <div>
+          <a href="{{ url_for('create_ticket') }}" class="btn btn-primary btn-sm">+ New Ticket</a>
+        </div>
+      </header>
+
+      <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

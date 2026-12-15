@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "solution": {
+    "displayName": "Helpdesk Ticket Lite",
+    "uniqueName": "HelpdeskTicketLite",
+    "publisherPrefix": "hdt",
+    "version": "1.0.0.0"
+  },
+  "notes": [
+    "Actual logical/schema names depend on the Dataverse publisher prefix configured in your target environment.",
+    "Use Dataverse system columns Created On (createdon) and Created By (createdby) instead of duplicating them.",
+    "Choice fields store environment-generated option set records; always reference option set values via IntelliSense rather than hardcoded integers."
+  ],
+  "choices": {
+    "hdt_Category": ["Hardware", "Software", "Network", "Access", "Other"],
+    "hdt_Priority": ["Low", "Medium", "High", "Critical"],
+    "hdt_Status": ["New", "Assigned", "In Progress", "Resolved", "Closed"]
+  },
+  "slaTargetsHours": {
+    "Critical": 2,
+    "High": 4,
+    "Medium": 24,
+    "Low": 48
+  },
+  "tables": [
+    {
+      "displayName": "Technicians",
+      "schemaName": "hdt_Technician",
+      "primaryNameColumn": "hdt_TechnicianName",
+      "ownership": "Organization",
+      "columns": [
+        { "displayName": "Technician ID", "schemaName": "hdt_technicianid", "type": "Uniqueidentifier", "primaryKey": true },
+        { "displayName": "Technician Name", "schemaName": "hdt_TechnicianName", "type": "Text", "required": true, "maxLength": 120 },
+        { "displayName": "Email", "schemaName": "hdt_Email", "type": "Email", "required": true, "maxLength": 160 },
+        { "displayName": "Specialization", "schemaName": "hdt_Specialization", "type": "Text", "required": false, "maxLength": 100 },
+        { "displayName": "Is Active", "schemaName": "hdt_IsActive", "type": "Boolean", "required": true, "default": true }
+      ]
+    },
+    {
+      "displayName": "Tickets",
+      "schemaName": "hdt_Ticket",
+      "primaryNameColumn": "hdt_Title",
+      "ownership": "User or Team",
+      "columns": [
+        { "displayName": "Ticket ID", "schemaName": "hdt_ticketid", "type": "Uniqueidentifier", "primaryKey": true },
+        { "displayName": "Ticket Reference", "schemaName": "hdt_TicketNumber", "type": "AutoNumber", "format": "HD-{SEQNUM:4}", "required": true },
+        { "displayName": "Title", "schemaName": "hdt_Title", "type": "Text", "required": true, "maxLength": 200 },
+        { "displayName": "Description", "schemaName": "hdt_Description", "type": "MultilineText", "required": true, "maxLength": 4000 },
+        { "displayName": "Category", "schemaName": "hdt_Category", "type": "Choice", "choiceRef": "hdt_Category", "required": true },
+        { "displayName": "Priority", "schemaName": "hdt_Priority", "type": "Choice", "choiceRef": "hdt_Priority", "required": true },
+        { "displayName": "Status", "schemaName": "hdt_Status", "type": "Choice", "choiceRef": "hdt_Status", "required": true, "default": "New" },
+        { "displayName": "Created By", "schemaName": "createdby", "type": "SystemLookup", "target": "SystemUser", "systemColumn": true },
+        { "displayName": "Assigned To", "schemaName": "hdt_AssignedTo", "type": "Lookup", "targetTable": "hdt_Technician", "required": false },
+        { "displayName": "Created Date", "schemaName": "createdon", "type": "DateTime", "systemColumn": true },
+        { "displayName": "Due Date", "schemaName": "hdt_DueDate", "type": "DateTime", "behavior": "UserLocal", "required": true },
+        { "displayName": "Resolved Date", "schemaName": "hdt_ResolvedDate", "type": "DateTime", "behavior": "UserLocal", "required": false },
+        { "displayName": "CSAT Rating", "schemaName": "hdt_CSATRating", "type": "WholeNumber", "min": 1, "max": 5, "required": false },
+        { "displayName": "CSAT Comment", "schemaName": "hdt_CSATComment", "type": "MultilineText", "required": false, "maxLength": 2000 },
+        { "displayName": "CSAT Sent", "schemaName": "hdt_CSATSent", "type": "Boolean", "required": true, "default": false },
+        { "displayName": "Approval Processed", "schemaName": "hdt_ApprovalProcessed", "type": "Boolean", "required": true, "default": false },
+        { "displayName": "Requester Email", "schemaName": "hdt_RequesterEmail", "type": "Email", "required": false, "maxLength": 160 }
+      ]
+    },
+    {
+      "displayName": "Comments",
+      "schemaName": "hdt_Comment",
+      "primaryNameColumn": "hdt_CommentSummary",
+      "ownership": "User or Team",
+      "columns": [
+        { "displayName": "Comment ID", "schemaName": "hdt_commentid", "type": "Uniqueidentifier", "primaryKey": true },
+        { "displayName": "Ticket", "schemaName": "hdt_Ticket", "type": "Lookup", "targetTable": "hdt_Ticket", "required": true },
+        { "displayName": "Author", "schemaName": "createdby", "type": "SystemLookup", "target": "SystemUser", "systemColumn": true },
+        { "displayName": "Author Display Name", "schemaName": "hdt_CommentedBy", "type": "Text", "required": false, "maxLength": 120 },
+        { "displayName": "Comment", "schemaName": "hdt_CommentText", "type": "MultilineText", "required": true, "maxLength": 2000 },
+        { "displayName": "Created Date", "schemaName": "createdon", "type": "DateTime", "systemColumn": true }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "name": "hdt_Technician_Tickets",
+      "type": "OneToMany",
+      "parentTable": "hdt_Technician",
+      "childTable": "hdt_Ticket",
+      "lookupColumn": "hdt_AssignedTo"
+    },
+    {
+      "name": "hdt_Ticket_Comments",
+      "type": "OneToMany",
+      "parentTable": "hdt_Ticket",
+      "childTable": "hdt_Comment",
+      "lookupColumn": "hdt_Ticket"
+    },
+    {
+      "name": "systemuser_Tickets_CreatedBy",
+      "type": "OneToMany",
+      "parentTable": "systemuser",
+      "childTable": "hdt_Ticket",
+      "lookupColumn": "createdby"
+    }
+  ],
+  "securityRoles": [
+    {
+      "role": "Helpdesk Administrator",
+      "ticketsAccess": "Organization Read/Write/Create/Assign",
+      "techniciansAccess": "Organization Read/Write/Create",
+      "commentsAccess": "Organization Read/Write/Create"
+    },
+    {
+      "role": "Helpdesk Technician",
+      "ticketsAccess": "Business Unit or Assigned Read/Write (cannot reassign unless authorized)",
+      "techniciansAccess": "Organization Read",
+      "commentsAccess": "Read/Create on accessible tickets"
+    },
+    {
+      "role": "Helpdesk Requester",
+      "ticketsAccess": "User-owned Read/Create; Write restricted to CSAT fields after Resolved",
+      "techniciansAccess": "None or minimal Read",
+      "commentsAccess": "User/Parent-ticket Read/Create"
+    }
+  ]
+}

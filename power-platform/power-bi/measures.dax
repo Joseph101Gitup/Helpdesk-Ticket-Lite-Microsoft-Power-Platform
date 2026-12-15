@@ -1,0 +1,88 @@
+// Power BI DAX Measures – Helpdesk Ticket Lite
+// Verify imported Dataverse table and column names before applying.
+// If Choice columns import as numeric codes, expand or map label columns (e.g., "Status Label", "Priority Label", "Category Label") in Power Query.
+
+Total Tickets =
+COUNTROWS(Tickets)
+
+Open Tickets =
+CALCULATE(
+    [Total Tickets],
+    FILTER(
+        Tickets,
+        Tickets[Status Label] <> "Resolved"
+            && Tickets[Status Label] <> "Closed"
+    )
+)
+
+Resolved Tickets =
+CALCULATE(
+    [Total Tickets],
+    Tickets[Status Label] = "Resolved"
+        || Tickets[Status Label] = "Closed"
+)
+
+// Excludes unresolved tickets so open tickets do not skew actual resolution time
+Average Resolution Hours =
+AVERAGEX(
+    FILTER(
+        Tickets,
+        NOT ISBLANK(Tickets[Resolved Date])
+            && NOT ISBLANK(Tickets[Created Date])
+    ),
+    DATEDIFF(
+        Tickets[Created Date],
+        Tickets[Resolved Date],
+        MINUTE
+    ) / 60.0
+)
+
+Average CSAT =
+AVERAGEX(
+    FILTER(
+        Tickets,
+        NOT ISBLANK(Tickets[CSAT Rating])
+    ),
+    Tickets[CSAT Rating]
+)
+
+SLA Breaches =
+COUNTROWS(
+    FILTER(
+        Tickets,
+        NOT ISBLANK(Tickets[Due Date])
+            && (
+                (
+                    NOT ISBLANK(Tickets[Resolved Date])
+                    && Tickets[Resolved Date] > Tickets[Due Date]
+                )
+                ||
+                (
+                    ISBLANK(Tickets[Resolved Date])
+                    && Tickets[Status Label] <> "Closed"
+                    && NOW() > Tickets[Due Date]
+                )
+            )
+    )
+)
+
+SLA Compliance Percentage =
+VAR ResolvedWithSLA =
+    COUNTROWS(
+        FILTER(
+            Tickets,
+            NOT ISBLANK(Tickets[Resolved Date])
+                && NOT ISBLANK(Tickets[Due Date])
+        )
+    )
+VAR CompliantResolved =
+    COUNTROWS(
+        FILTER(
+            Tickets,
+            NOT ISBLANK(Tickets[Resolved Date])
+                && NOT ISBLANK(Tickets[Due Date])
+                && Tickets[Resolved Date] <= Tickets[Due Date]
+        )
+    )
+RETURN
+    DIVIDE(CompliantResolved, ResolvedWithSLA, BLANK())

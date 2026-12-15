@@ -17,7 +17,7 @@ IT support requests are often received through informal messages, calls, or emai
 - Visualize ticket volume and resolution performance.
 
 ## 4. Scope
-The MVP includes Dataverse tables, a three-screen Canvas app, two core automation flows, a critical-ticket approval flow, and a Power BI report. Copilot Studio is an optional extension.
+The scope includes Dataverse tables, a multi-screen Canvas app (`scrLogin`, `scrDashboard`, `scrTickets`, `scrCreateTicket`, `scrTicketDetails`, `scrAssignTicket`, `scrTechWorkspace`, `scrFeedback`, `scrAnalytics`), two core automation flows, an optional critical-ticket escalation flow, a Power BI report, and a companion local Flask + SQLite reference application. Copilot Studio is an optional extension.
 
 ## 5. Technology Stack
 | Technology | Responsibility |
@@ -49,12 +49,18 @@ The MVP includes Dataverse tables, a three-screen Canvas app, two core automatio
 - Keep the app responsive and easy to navigate.
 
 ## 8. Database Design
-See `DATAVERSE_SCHEMA.md`. The solution uses three main tables: Tickets, Technicians, and Comments. Tickets has a many-to-one relationship with Technicians; Comments has a many-to-one relationship with Tickets.
+See [DATA_DICTIONARY.md](./DATA_DICTIONARY.md) and [schema.json](../power-platform/dataverse/schema.json). The solution uses three main tables: `Tickets`, `Technicians`, and `Comments`. `Tickets` has a many-to-one relationship with `Technicians`; `Comments` has a many-to-one relationship with `Tickets`.
 
 ## 9. Application Design
-- Browse screen: ticket gallery, search, status/priority filters, summary counts.
-- Details screen: selected ticket information, comments, edit navigation.
-- Create/Edit screen: validated ticket form and save/cancel actions.
+- Login / Welcome (`scrLogin`): Entra ID SSO / password validation and role-based redirection.
+- Dashboard (`scrDashboard`): KPI cards, category/priority breakdowns, and recent tickets.
+- Ticket Listing (`scrTickets`): searchable, filterable, sortable ticket table/gallery.
+- Create Ticket (`scrCreateTicket`): validated intake form with automatic SLA due date.
+- Ticket Details (`scrTicketDetails`): full metadata, SLA countdown/overdue badge, and comments.
+- Ticket Assignment (`scrAssignTicket`): administrator technician assignment and notification.
+- Technician Workspace (`scrTechWorkspace`): assigned queue, deadlines, and status workflow.
+- Feedback (`scrFeedback`): post-resolution 1–5 CSAT rating with duplicate prevention.
+- Analytics (`scrAnalytics`): summary KPIs, technician workload, CSAT, and Power BI integration.
 
 ## 10. Workflow Automation
 - New ticket: Dataverse row-created trigger posts a message to the Helpdesk Teams channel.
@@ -75,7 +81,7 @@ This is an elapsed-time SLA, not a business-hours calendar. A production version
 The Power BI report includes total tickets, open tickets, resolved tickets, average resolution time, SLA breaches, ticket count by category, priority, status, and technician.
 
 ## 13. Testing
-See `../testing/TEST_PLAN.md`.
+See [TEST_PLAN.md](./TEST_PLAN.md).
 
 ## 14. Limitations
 - Power Platform connectors and features depend on tenant licensing and permissions.
